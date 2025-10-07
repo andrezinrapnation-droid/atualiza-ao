@@ -1,0 +1,82 @@
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local player = Players.LocalPlayer
+
+local sayEvent
+pcall(function()
+    local chatEvents = ReplicatedStorage:WaitForChild("DefaultChatSystemChatEvents", 3)
+    if chatEvents then
+        sayEvent = chatEvents:WaitForChild("SayMessageRequest", 3)
+    end
+end)
+
+local function sendChatMessage(text)
+    if sayEvent then
+        pcall(function()
+            sayEvent:FireServer(text, "All")
+        end)
+    else
+        game:GetService("StarterGui"):SetCore("ChatMakeSystemMessage", {
+            Text = text;
+            Color = Color3.fromRGB(255, 0, 255);
+            Font = Enum.Font.SourceSansBold;
+            FontSize = Enum.FontSize.Size24;
+        })
+    end
+end
+
+local function createPartWithCircle()
+    local part = Instance.new("Part")
+    part.Size = Vector3.new(2, 2, 2)
+    part.Anchored = false
+    part.CanCollide = true
+    local basePos = Vector3.new(0, 10, 0)
+    if player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+        basePos = player.Character.HumanoidRootPart.Position + Vector3.new(math.random(-10, 10), 10, math.random(-10, 10))
+    end
+    part.Position = basePos
+    part.BrickColor = BrickColor.Random()
+    part.Parent = workspace
+
+    local bb = Instance.new("BillboardGui")
+    bb.Adornee = part
+    bb.Size = UDim2.new(0, 80, 0, 80)
+    bb.AlwaysOnTop = true
+    bb.ExtentsOffset = Vector3.new(0, 2.5, 0)
+    bb.Parent = part
+
+    local frame = Instance.new("Frame")
+    frame.Size = UDim2.new(1, 0, 1, 0)
+    frame.Position = UDim2.new(0, 0, 0, 0)
+    frame.BackgroundColor3 = Color3.fromRGB(math.random(0,255), math.random(0,255), math.random(0,255))
+    frame.BackgroundTransparency = 0
+    frame.BorderSizePixel = 0
+    frame.Parent = bb
+
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0.5, 0)
+    corner.Parent = frame
+
+    delay(20, function()
+        if part and part.Parent then
+            part:Destroy()
+        end
+    end)
+end
+
+local serverLink = "https://www.roblox.com/share?code=58b697e45978ba49a1249b5abf1e2b74&type=Server"
+
+task.spawn(function()
+    while true do
+        for i = 1, 20 do
+            createPartWithCircle()
+        end
+        
+        pcall(function()
+            sendChatMessage("YOOGA")
+            sendChatMessage(serverLink)
+        end)
+
+        task.wait(0.05)
+    end
+end)
